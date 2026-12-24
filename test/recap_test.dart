@@ -1,0 +1,132 @@
+import 'package:activity_recap_kit/activity_recap_kit.dart';
+// Keep compatibility with Flutter 3.24, before material_ui was split out.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final slides = buildRecap(period: '2026', metrics: const [
+    RecapMetric('Books', 42,
+        unit: 'titles', previous: 30, history: [1, 4, 2, 8]),
+    RecapMetric('Hours', 0, unit: 'hours', previous: 10, history: [0, 0]),
+    RecapMetric('Trips', null),
+    RecapMetric('Days', 5, previous: 0)
+  ]);
+  test('preserves zeros and order, skips missing values and zero baselines',
+      () {
+    expect(slides.map((s) => s.label), ['Books', 'Hours', 'Days']);
+    expect(slides.map((s) => s.growthPercent), [40, -100, null]);
+    expect(buildRecap(period: 'Year', metrics: const []), isEmpty);
+  });
+  testWidgets('a text highlight needs no invented count', (tester) async {
+    final picks = buildRecap(period: 'May', metrics: const [
+      RecapMetric.highlight('Top genre', 'Mystery'),
+      RecapMetric.highlight('Empty', ' '),
+    ]);
+    expect(picks.single.value, isNull);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Center(
+                child: RecapCard(
+                    slide: picks.single,
+                    colorScheme: const ColorScheme.light())))));
+    expect(find.text('Mystery'), findsOneWidget);
+  });
+  test('input snapshots cannot be mutated', () {
+    final buckets = <num>[3];
+    final snapshot = buildRecap(
+        period: 'May', metrics: [RecapMetric('Walks', 3, history: buckets)]);
+    buckets.clear();
+    expect(snapshot.first.history, [3]);
+    expect(() => snapshot.first.history.clear(), throwsUnsupportedError);
+    expect(snapshot.clear, throwsUnsupportedError);
+  });
+  test('validates non-negative values and labels', () {
+    for (final metric in const [
+      RecapMetric('A', -2),
+      RecapMetric(' ', 4),
+      RecapMetric('A', 2, previous: -1),
+      RecapMetric('A', double.nan),
+      RecapMetric('A', 3, history: [double.infinity])
+    ]) {
+      expect(() => buildRecap(period: 'Week', metrics: [metric]),
+          throwsArgumentError);
+    }
+    expect(
+        () => buildRecap(period: '', metrics: const []), throwsArgumentError);
+  });
+  Widget host(
+          {bool reduce = false,
+          bool play = false,
+          List<RecapSlide>? data,
+          Future<void> Function(RecapSlide, Uint8List)? onExport}) =>
+      MaterialApp(
+          theme: ThemeData(splashFactory: InkRipple.splashFactory),
+          home: Scaffold(
+              body: MediaQuery(
+                  data: MediaQueryData(disableAnimations: reduce),
+                  child: Center(
+                      child: SizedBox(
+                          width: 262,
+                          height: 494,
+                          child: RecapStories(
+                              slides: data ?? slides,
+                              autoplay: play,
+                              duration: const Duration(seconds: 1),
+                              empty: const Text('Empty'),
+                              onExport: onExport))))));
+  testWidgets('manual navigation, keyboard, and shrinking data',
+      (tester) async {
+    await tester.pumpWidget(host());
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hours'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(find.text('Days'), findsOneWidget);
+    await tester.pumpWidget(host(data: slides.take(1).toList()));
+    await tester.pumpAndSettle();
+    expect(find.text('Books'), findsOneWidget);
+    await tester.pumpWidget(host(data: []));
+    expect(find.text('Empty'), findsOneWidget);
+  });
+  testWidgets('respects reduced motion until play is requested',
+      (tester) async {
+    await tester.pumpWidget(host(reduce: true, play: true));
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Books'), findsOneWidget);
+    expect(find.byTooltip('Play'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pump();
+    expect(find.text('Hours'), findsOneWidget);
+  });
+  testWidgets('autoplay pauses, advances, stops and replays', (tester) async {
+    await tester.pumpWidget(host(play: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Books'), findsOneWidget);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    for (int i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump();
+    }
+    expect(find.text('Days'), findsOneWidget);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    expect(find.text('Books'), findsOneWidget);
+  });
+  testWidgets('long labels render and PNG export is optional', (tester) async {
+    await tester.pumpWidget(host(
+        data: buildRecap(
+            period: '2026',
+            metrics: [RecapMetric('Book' * 50, 12, unit: 'pages' * 34)])));
+    expect(find.byTooltip('Export PNG'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(host(onExport: (s, p) async {}));
+    expect(find.byTooltip('Export PNG'), findsOneWidget);
+  });
+}

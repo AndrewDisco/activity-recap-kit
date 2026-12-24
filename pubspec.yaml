@@ -1,0 +1,15 @@
+name: activity_recap_kit
+description: Build shareable monthly or yearly Flutter recaps from local stats with animated cards, playback controls and PNG export.
+version: 0.1.0
+repository: https://github.com/takumi-dev/activity-recap-kit
+issue_tracker: https://github.com/takumi-dev/activity-recap-kit/issues
+topics: [story, charts, recap, sharing]
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
