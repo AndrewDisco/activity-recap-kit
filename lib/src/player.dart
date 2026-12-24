@@ -8,6 +8,46 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import '../model.dart';
 
+/// Preset artwork. Pass a ColorScheme for brand colors.
+enum RecapTemplate {
+  /// Rotating palettes and concentric rings.
+  colorful,
+
+  /// Paper and ink, without decorative lines.
+  minimal,
+
+  /// Warm accents and a fine inset frame.
+  elegant,
+
+  /// Dark background and bright diagonal lines.
+  neon,
+
+  /// Blue with a solid header rule.
+  corporate,
+
+  /// Red sun on washi-inspired cream.
+  japanese,
+}
+
+/// How the next slide enters, unless the system requests reduced motion.
+enum RecapTransition {
+  /// Move upward.
+  slide,
+
+  /// Cross from transparent to opaque.
+  fade,
+
+  /// Scale up from 92 percent.
+  zoom,
+
+  /// Change instantly.
+  none,
+}
+
+/// Replace the artwork while retaining navigation and export.
+typedef RecapCardBuilder = Widget Function(
+    BuildContext context, RecapSlide slide, int index);
+
 /// The card alone, suitable for embedding or exporting without player controls.
 class RecapCard extends StatelessWidget {
   /// Provide a slide, palette index and optional locale-specific number formatter.
@@ -15,6 +55,8 @@ class RecapCard extends StatelessWidget {
       {super.key,
       required this.slide,
       this.index = 0,
+      this.template = RecapTemplate.colorful,
+      this.fontFamily,
       this.colorScheme,
       this.formatValue});
 
@@ -27,6 +69,12 @@ class RecapCard extends StatelessWidget {
   /// Customize number presentation, for example thousands separators.
   final String Function(num)? formatValue;
 
+  /// Preset decoration and palette.
+  final RecapTemplate template;
+
+  /// Optional font family declared by the host app.
+  final String? fontFamily;
+
   /// Override the default card colors using primary, onPrimary and secondaryContainer.
   final ColorScheme? colorScheme;
 
@@ -34,11 +82,38 @@ class RecapCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = colorScheme;
     final colors = scheme == null
-        ? const [
-            [Color(0xff402483), Color(0xffffdc90), Color(0xfff7edff)],
-            [Color(0xffb6f3d3), Color(0xff006552), Color(0xff052e32)],
-            [Color(0xffff784c), Color(0xff712440), Color(0xff2d1228)]
-          ][index % 3]
+        ? switch (template) {
+            RecapTemplate.colorful => const [
+                [Color(0xff402483), Color(0xffffdc90), Color(0xfff7edff)],
+                [Color(0xffb6f3d3), Color(0xff006552), Color(0xff052e32)],
+                [Color(0xffff784c), Color(0xff712440), Color(0xff2d1228)]
+              ][index % 3],
+            RecapTemplate.minimal => const [
+                Color(0xfff6f5ef),
+                Color(0xff365746),
+                Color(0xff182824)
+              ],
+            RecapTemplate.elegant => const [
+                Color(0xff292031),
+                Color(0xffefcf95),
+                Color(0xfffff4da)
+              ],
+            RecapTemplate.neon => const [
+                Color(0xff10112a),
+                Color(0xffabff45),
+                Color(0xfff7f5ff)
+              ],
+            RecapTemplate.corporate => const [
+                Color(0xff112e59),
+                Color(0xff89d4ff),
+                Color(0xfff2f7ff)
+              ],
+            RecapTemplate.japanese => const [
+                Color(0xfffff7e6),
+                Color(0xffae332c),
+                Color(0xff292423)
+              ],
+          }
         : [scheme.primary, scheme.secondaryContainer, scheme.onPrimary];
     final growth = slide.growthPercent;
     final value =
@@ -58,6 +133,7 @@ class RecapCard extends StatelessWidget {
                         style: TextStyle(
                             color: color ?? colors[2],
                             fontSize: size,
+                            fontFamily: fontFamily,
                             fontWeight: weight,
                             height: 1.08))));
     return AspectRatio(
@@ -69,7 +145,7 @@ class RecapCard extends StatelessWidget {
                 child: LayoutBuilder(builder: (context, box) {
                   final w = math.min(box.maxWidth, box.maxHeight * .75);
                   return CustomPaint(
-                      painter: _Art(slide.history, colors[1]),
+                      painter: _Art(slide.history, colors[1], template),
                       child: Padding(
                           padding: EdgeInsets.all(w * .073),
                           child: Column(
@@ -107,7 +183,8 @@ class RecapCard extends StatelessWidget {
 }
 
 class _Art extends CustomPainter {
-  _Art(this.buckets, this.ink);
+  _Art(this.buckets, this.ink, this.template);
+  final RecapTemplate template;
   final List<num> buckets;
   final Color ink;
   @override
@@ -117,8 +194,27 @@ class _Art extends CustomPainter {
       ..color = ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * .019;
-    for (int i = 0; i < 6; i++) {
-      canvas.drawCircle(Offset(w * .98, h * .02), w * (.08 + .045 * i), stroke);
+    switch (template) {
+      case RecapTemplate.minimal:
+        break;
+      case RecapTemplate.elegant:
+        canvas.drawRect(Rect.fromLTWH(w * .035, w * .035, w * .93, h - w * .07),
+            stroke..strokeWidth = w * .003);
+      case RecapTemplate.neon:
+        for (int j = 0; j < 4; j++) {
+          canvas.drawLine(Offset(w * (.68 + j * .076), h * .18),
+              Offset(w * (.83 + j * .076), 0), stroke);
+        }
+      case RecapTemplate.corporate:
+        canvas.drawRect(Rect.fromLTWH(0, 0, w, h * .025), Paint()..color = ink);
+      case RecapTemplate.japanese:
+        canvas.drawCircle(
+            Offset(w * .844, h * .105), w * .082, Paint()..color = ink);
+      case RecapTemplate.colorful:
+        for (int i = 0; i < 6; i++) {
+          canvas.drawCircle(
+              Offset(w * .98, h * .02), w * (.08 + .045 * i), stroke);
+        }
     }
     if (buckets.isEmpty) return;
     final peak = buckets.fold<num>(0, math.max);
@@ -135,7 +231,9 @@ class _Art extends CustomPainter {
 
   @override
   bool shouldRepaint(_Art oldDelegate) =>
-      oldDelegate.buckets != buckets || oldDelegate.ink != ink;
+      oldDelegate.buckets != buckets ||
+      oldDelegate.ink != ink ||
+      oldDelegate.template != template;
 }
 
 /// Localize the controls independently from your metric labels.
@@ -170,6 +268,12 @@ class RecapStories extends StatefulWidget {
   const RecapStories(
       {super.key,
       required this.slides,
+      this.template = RecapTemplate.colorful,
+      this.fontFamily,
+      this.cardBuilder,
+      this.transition = RecapTransition.slide,
+      this.exportSize = const Size(1080, 1440),
+      this.onPageChanged,
       this.autoplay = true,
       this.duration = const Duration(seconds: 5),
       this.onExport,
@@ -177,6 +281,18 @@ class RecapStories extends StatefulWidget {
       this.labels = const RecapLabels(),
       this.colorScheme,
       this.formatValue});
+
+  /// Optional artwork builder inside the capture boundary.
+  final RecapCardBuilder? cardBuilder;
+
+  /// Entry effect. Reduced motion always wins.
+  final RecapTransition transition;
+
+  /// Positive whole-pixel dimensions used both for preview ratio and PNG output.
+  final Size exportSize;
+
+  /// Called after manual or automatic navigation.
+  final ValueChanged<int>? onPageChanged;
 
   /// Ordered story cards, normally from [buildRecap].
   final List<RecapSlide> slides;
@@ -198,6 +314,12 @@ class RecapStories extends StatefulWidget {
 
   /// Override numeric display.
   final String Function(num)? formatValue;
+
+  /// Preset decoration and palette.
+  final RecapTemplate template;
+
+  /// Optional font family declared by the host app.
+  final String? fontFamily;
 
   /// Override the default card colors using primary, onPrimary and secondaryContainer.
   final ColorScheme? colorScheme;
@@ -277,6 +399,7 @@ class _RecapStoriesState extends State<RecapStories>
   void _move(int to) {
     if (_saving || to < 0 || to >= widget.slides.length) return;
     setState(() => _page = to);
+    widget.onPageChanged?.call(to);
     _clock.reset();
     _sync();
   }
@@ -301,11 +424,33 @@ class _RecapStoriesState extends State<RecapStories>
           !identical(slide, widget.slides[_page])) return;
       final target = _boundary.currentContext!.findRenderObject()!
           as RenderRepaintBoundary;
-      final image = await target.toImage(pixelRatio: 1080 / target.size.width);
+      final size = widget.exportSize;
+      final image =
+          await target.toImage(pixelRatio: size.width / target.size.width);
+      ui.Image? exact;
+
       late final typed.ByteData? data;
       try {
-        data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (image.width != size.width || image.height != size.height) {
+          final recorder = ui.PictureRecorder();
+          Canvas(recorder).drawImageRect(
+              image,
+              Rect.fromLTWH(
+                  0, 0, image.width.toDouble(), image.height.toDouble()),
+              Offset.zero & size,
+              Paint());
+          final picture = recorder.endRecording();
+          try {
+            exact =
+                await picture.toImage(size.width.toInt(), size.height.toInt());
+          } finally {
+            picture.dispose();
+          }
+        }
+        data =
+            await (exact ?? image).toByteData(format: ui.ImageByteFormat.png);
       } finally {
+        exact?.dispose();
         image.dispose();
       }
       if (data == null) throw StateError('PNG encoding failed');
@@ -330,6 +475,13 @@ class _RecapStoriesState extends State<RecapStories>
   @override
   Widget build(BuildContext context) {
     if (widget.slides.isEmpty) return widget.empty;
+    final size = widget.exportSize;
+    if (!size.isFinite ||
+        size.isEmpty ||
+        size.width % 1 != 0 ||
+        size.height % 1 != 0)
+      throw ArgumentError('Use positive integer export dimensions');
+    final motion = _reduced ? RecapTransition.none : widget.transition;
     final labels = widget.labels;
     final slide = widget.slides[_page];
     return CallbackShortcuts(
@@ -369,21 +521,40 @@ class _RecapStoriesState extends State<RecapStories>
                           },
                           child: TweenAnimationBuilder<double>(
                               key: ValueKey(_page),
-                              tween:
-                                  Tween(begin: _reduced ? 1.0 : 0.0, end: 1.0),
-                              duration:
-                                  Duration(milliseconds: _reduced ? 0 : 220),
+                              tween: Tween(
+                                  begin: motion == RecapTransition.none
+                                      ? 1.0
+                                      : 0.0,
+                                  end: 1.0),
+                              duration: Duration(
+                                  milliseconds:
+                                      motion == RecapTransition.none ? 0 : 220),
                               builder: (context, value, child) =>
-                                  Transform.translate(
-                                      offset: Offset(0, 12 * (1 - value)),
-                                      child: child),
-                              child: RepaintBoundary(
-                                  key: _boundary,
-                                  child: RecapCard(
-                                      slide: slide,
-                                      index: _page,
-                                      colorScheme: widget.colorScheme,
-                                      formatValue: widget.formatValue)))))),
+                                  switch (motion) {
+                                    RecapTransition.slide =>
+                                      Transform.translate(
+                                          offset: Offset(0, 12 * (1 - value)),
+                                          child: child),
+                                    RecapTransition.fade =>
+                                      Opacity(opacity: value, child: child),
+                                    RecapTransition.zoom => Transform.scale(
+                                        scale: .92 + .08 * value, child: child),
+                                    RecapTransition.none => child!,
+                                  },
+                              child: AspectRatio(
+                                  aspectRatio: size.aspectRatio,
+                                  child: RepaintBoundary(
+                                      key: _boundary,
+                                      child: widget.cardBuilder
+                                              ?.call(context, slide, _page) ??
+                                          RecapCard(
+                                              slide: slide,
+                                              index: _page,
+                                              colorScheme: widget.colorScheme,
+                                              fontFamily: widget.fontFamily,
+                                              template: widget.template,
+                                              formatValue:
+                                                  widget.formatValue))))))),
               const SizedBox(height: 8),
               Wrap(
                   alignment: WrapAlignment.center,

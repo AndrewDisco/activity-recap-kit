@@ -8,7 +8,13 @@ Turn reading logs, training totals or study stats into an animated Flutter recap
 
 <img src="docs/widget.png" width="320" alt="A Flutter recap showing 42 books, 40 percent growth and a monthly bar chart">
 
+[See all six templates](docs/API.md) · [Portrait PNG](docs/style-japanese.png) · [Square PNG](docs/style-minimal.png)
+
 ## Try it in a minute
+
+Choose one of six templates or supply your own card while keeping playback and export. Click **Copy code** in the demo to generate a runnable Flutter app from your current settings.
+
+[Customization & API](docs/API.md) · [Generated example](example/lib/playground.dart) · [Benchmark](docs/API.md#reproduce-the-microbenchmark)
 
 Switch from Reading to Running. Edit the distance, clear a field to omit a card, then save a PNG. The offline demo uses the same Dart slide builder and a Canvas renderer.
 
@@ -61,14 +67,10 @@ RecapStories(
 
 In a Material screen the callback can preview the image as above, save it, or pass it to a platform sharing plugin. Without a callback the export control is hidden. Only the card is captured. The host controls consent, storage and delivery. PNG capture needs a Flutter renderer that supports `RenderRepaintBoundary.toImage`. Verify support on your target device.
 
-## Include a favorite
-
-Add `RecapMetric.highlight('Favorite genre', 'Mystery')` to the metrics list. Blank highlights are skipped. For a custom theme pass `colorScheme: Theme.of(context).colorScheme` to the player or a single card.
-
 ## Data rules
 
 - Supply one value per metric plus optional ordered chart buckets. Create periods and aggregate raw events in your application.
-- A null value skips a slide. Zero is retained. Negative or non-finite values are rejected.
+- A missing numeric observation skips a slide. Text highlights use their own value. Zero is retained. Negative or non-finite values are rejected.
 - A missing or zero previous value omits the change. Growth is rounded to a whole percent.
 - Data and input order are preserved. Pass `RecapLabels` and `formatValue` for localization. Supply your own localized period, label, unit and caption.
 

@@ -27,6 +27,13 @@ async function main() {
     await page.getByLabel('Favorite genre').fill('Science');
     await page.getByText(/4 \/ 4 · Favorite genre/).waitFor();
     await page.getByRole('button',{name:'Reset'}).click();
+    const code = await page.locator('#code').inputValue();
+    assert.ok(code.includes('RecapStories('));
+    await page.getByRole('button', {name: 'Copy code'}).click();
+    await page.locator('#copyStatus').filter({hasText:/Copied|selected/}).waitFor();
+    if (await page.locator('.dx details[open]').count()) {
+      await page.locator('.dx summary').click();
+    }
     assert.deepEqual(errors, []);
     assert.ok(await page.evaluate(() =>
       document.documentElement.scrollWidth <= window.innerWidth));

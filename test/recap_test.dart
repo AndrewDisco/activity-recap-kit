@@ -129,4 +129,38 @@ void main() {
     await tester.pumpWidget(host(onExport: (s, p) async {}));
     expect(find.byTooltip('Export PNG'), findsOneWidget);
   });
+  testWidgets('custom cards retain navigation and target ratio',
+      (tester) async {
+    int page = -1;
+    await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(splashFactory: InkRipple.splashFactory),
+        home: Scaffold(
+            body: RecapStories(
+                slides: slides,
+                autoplay: false,
+                exportSize: const Size(1080, 1920),
+                transition: RecapTransition.zoom,
+                onPageChanged: (i) => page = i,
+                cardBuilder: (context, slide, index) => ColoredBox(
+                    key: const ValueKey('custom'),
+                    color: Colors.blue,
+                    child: Text('My ${slide.label}'))))));
+    expect(find.text('My Books'), findsOneWidget);
+    expect(tester.getSize(find.byKey(const ValueKey('custom'))).aspectRatio,
+        closeTo(9 / 16, .001));
+    await tester.tap(find.byTooltip('Next'));
+    await tester.pumpAndSettle();
+    expect(page, 1);
+    expect(find.text('My Hours'), findsOneWidget);
+  });
+  testWidgets('every preset fits the same story', (tester) async {
+    for (final style in RecapTemplate.values) {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Center(
+                  child: RecapCard(slide: slides.first, template: style)))));
+      expect(find.text('Books'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

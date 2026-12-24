@@ -8,6 +8,17 @@ Reading を Running に変更し、距離を編集してください。値を消
 
 <img src="docs/widget.png" width="320" alt="A Flutter recap showing 42 books, 40 percent growth and a monthly bar chart">
 
+## カスタマイズ
+
+「Card style」「PNG size」「Transition」の設定と入力した値を「Copy code」でFlutterの main.dart にできます。カードの文字列も含むので、共有前に内容をご確認ください。
+
+- `RecapTemplate` で Colorful、Minimal、Elegant、Neon、Corporate、Japanese を選べます。`colorScheme` と `fontFamily` でアプリの色とフォントを反映します。
+- `cardBuilder` はカードの中身を丸ごと差し替えます。再生制御と書き出しは共通で使えます。
+- `RecapTransition` はスライド、フェード、ズーム、なしに対応します。`onPageChanged` で表示位置を受け取れます。
+- `exportSize: const Size(1080, 1920)` を指定するとプレビューとPNGの比率が縦長になります。標準は1080×1440です。
+
+[APIと実測値](docs/API.md) ・ [生成コードの例](example/lib/playground.dart)
+
 ## 導入
 
 Flutter 3.24以上、Dart 3.5以上を使います。`pubspec.yaml` に追加して `flutter pub get` を実行します。
@@ -35,10 +46,6 @@ final slides = buildRecap(
 
 final player = RecapStories(slides: slides, autoplay: false);
 ```
-
-## 好きなジャンルやテーマを追加する
-
-`RecapMetric.highlight('好きなジャンル', 'ミステリー')` で文字だけのカードを追加できます。空欄は省きます。`colorScheme` にはアプリ側の配色を渡せます。
 
 ## 画面への配置
 

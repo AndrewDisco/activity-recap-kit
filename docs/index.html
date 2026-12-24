@@ -11,19 +11,19 @@ button:disabled{opacity:.45}button:hover:not(:disabled){background:#e4d9cf}#save
 #values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.help{font-size:13px;margin:0 0 20px}figure{margin:0;min-width:0;max-width:410px;width:100%;justify-self:center}canvas{border-radius:28px;display:block;width:100%;height:auto;aspect-ratio:3/4;box-shadow:0 22px 42px #4825361d;background:#402483;}
 .track{gap:6px;margin:18px 2px 10px}.bar{height:5px;flex:1;background:#e6dccf;border-radius:8px;overflow:hidden}.bar i{height:100%;display:block;width:0;background:#4a2f83}figcaption{font-size:13px;font-weight:650}.actions{gap:8px}.browse{display:flex;gap:7px}.browse button{min-width:45px;font-size:17px;padding:8px}footer{font-size:12px;color:#75636c;margin:26px 0 0;max-width:720px}:focus-visible{outline:3px solid #4732af;outline-offset:2px}
 @media(max-width:680px){main{padding:13px 18px}.grid{grid-template-columns:1fr;gap:20px;align-items:start;padding-top:16px}figure{grid-row:1;max-width:min(82vw,330px)}.track{margin-top:12px}h1{font-size:34px;letter-spacing:-1.3px;margin:8px 0}nav{font-size:18px}nav small{font-size:10px}p{font-size:15px;margin-bottom:13px}input,select{padding:10px}label{font-size:12px}}
-</style></head><body>
+</style><style>.dx{border:1px solid #7774;background:#ffffffb3;border-radius:18px;padding:16px 18px;margin:22px 0;color:#28273a;font-size:14px}.dxrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dx b{margin-right:auto}.dx select{display:inline-block;width:auto;padding:7px;border:1px solid #8885;margin:0 0 0 6px;border-radius:9px;background:white;font-size:14px}.dx button{color:#fff;background:#262538;padding:10px 20px;border-radius:30px;font-size:14px}.dx button:hover{background:#433a6b}.dx details{margin-top:9px}.dx summary{cursor:pointer}.dx textarea{width:100%;border:none;background:#1b1d2a;color:#efffeb;padding:14px;border-radius:12px;display:block;margin:12px 0 0;font:12px/1.6 monospace;white-space:pre;overflow:auto}.dx span{display:block;font-size:12px}</style></head><body>
 <main><nav><div><span class="spark">✦</span> Activity Recap Kit</div><small>STORY STUDIO</small></nav>
 <div class="grid"><section>
 <h1>Your year,<br>in four cards.</h1><p>Turn a few numbers into a personal story. Pick an activity, edit the totals and keep your favorite card.</p>
 <label>Activity<select id="template"><option value="0">Reading</option><option value="1">Running</option><option value="2">Learning</option></select></label>
 <label>Story title<input type="text" id="title" maxlength="46"></label><div id="values"></div><label><span id="favlabel"></span><input id="pick" type="text" maxlength="32"></label>
 <p class="help">Clear a field to skip the card. Zero stays visible. Edited totals hide the sample chart.</p>
-<div class="actions"><button id="reset">Reset</button><button id="save">↓ Save PNG</button></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label>Card style<select id="look"><option value="colorful">Colorful</option><option value="minimal">Minimal</option><option value="elegant">Elegant</option><option value="neon">Neon</option><option value="corporate">Corporate</option><option value="japanese">Japanese</option></select></label><label>PNG size<select id="shape"><option value="1440">1080 × 1440</option><option value="1920">1080 × 1920</option><option value="1080">1080 × 1080</option></select></label></div><label>Transition<select id="motion"><option value="slide">Slide</option><option value="zoom">Zoom</option><option value="fade">Fade</option><option value="none">None</option></select></label><div class="actions"><button id="reset">Reset</button><button id="save">↓ Save PNG</button></div>
 </section>
 <figure><canvas id="art" width="1080" height="1440" role="img"></canvas><div class="track" id="track"></div>
 <div class="actions"><figcaption aria-live="polite" id="position"></figcaption><div class="browse"><button id="prev" aria-label="Previous card">←</button><button id="play" aria-label="Play">▶</button><button id="next" aria-label="Next card">→</button></div></div>
 </figure></div>
-<footer>Local preview · The Dart library builds the story. Canvas draws each card and saves it at 1080 × 1440. The sample charts show January through December. Your inputs stay on this device.</footer></main>
+<aside class="dx"><div class="dxrow"><b>Flutter · main.dart</b><button type="button" id="copySource">Copy code</button></div><details><summary>View generated code</summary><textarea rows="11" id="code" readonly spellcheck="false" aria-label="Generated Flutter code"></textarea></details><span id="copyStatus" role="status"></span></aside><footer>Local preview · The Dart library builds the story. Canvas draws each card and saves it at the selected size. The sample charts show January through December. Your inputs stay on this device.</footer></main>
 <!--
 Copyright 2012, the Dart project authors.
 
@@ -2450,30 +2450,37 @@ function label(text,x,y,size,color,weight=750,max=922){
  g.fillText(text,x,y,max);
 }
 function draw(animate=false){
- const card=cards[page],[bg,ink,fg]=palettes[page%3];
- g.fillStyle=bg;g.fillRect(0,0,1080,1440);g.lineWidth=20;g.strokeStyle=ink;
- for(let i=0;i<6;i++){g.beginPath();g.arc(1058,30,86+i*49,0,2*Math.PI);g.stroke()}
+ const look=$('look').value,themeColors={"colorful":["#402483","#ffdc90","#f7edff"],"minimal":["#f6f5ef","#365746","#182824"],"elegant":["#292031","#efcf95","#fff4da"],"neon":["#10112a","#abff45","#f7f5ff"],"corporate":["#112e59","#89d4ff","#f2f7ff"],"japanese":["#fff7e6","#ae332c","#292423"]};
+ const card=cards[page],[bg,ink,fg]=look==='colorful'?palettes[page%3]:themeColors[look];
+ const H=+$('shape').value;
+ canvas.height=H;canvas.style.aspectRatio='1080/'+H;
+ g.fillStyle=bg;g.fillRect(0,0,1080,H);g.lineWidth=20;g.strokeStyle=ink;
+ if(look==='japanese'){g.fillStyle=ink;g.beginPath();g.arc(910,H*.105,88,0,2*Math.PI);g.fill()}
+ if(look==='neon')for(let i=0;i<4;i++){g.beginPath();g.moveTo(734+i*82,H*.18);g.lineTo(896+i*82,0);g.stroke()}
+ if(look==='corporate'){g.fillStyle=ink;g.fillRect(0,0,1080,H*.025)}
+ if(look==='elegant'){g.lineWidth=3;g.strokeRect(38,38,1004,H-76)}
+ if(look==='colorful')for(let i=0;i<6;i++){g.beginPath();g.arc(1058,30,86+i*49,0,2*Math.PI);g.stroke()}
  $('save').disabled=$('play').disabled=!card;$('prev').disabled=page===0;$('next').disabled=page>=cards.length-1;
  $('track').replaceChildren(...cards.map(()=>{const s=document.createElement('div');s.className='bar';s.append(document.createElement('i'));return s}));
  if(!card){label('Add a number',78,720,124,fg);canvas.setAttribute('aria-label','No cards');$('position').textContent='0 cards';return}
- label(card.period.toUpperCase(),78,156,50,fg,700,600);
- label(card.label,78,423,94,fg);
- label(card.value.toLocaleString('en-US'),65,764,350,fg,900);
+ label(card.period.toUpperCase(),78,H*.108,50,fg,700,600);
+ label(card.label,78,H*.294,94,fg);
+ label(card.value.toLocaleString('en-US'),65,H*.53,350,fg,900);
  const change=card.change===null?'':'   ·   '+(card.change>0?'+':'')+card.change+'%';
- label(card.unit+change,78,872,78,ink);
+ label(card.unit+change,78,H*.605,78,ink);
  if(card.history.length){
   const peak=Math.max(1,...card.history),width=924/card.history.length;
   card.history.forEach((amount,i)=>{
-   const h=Math.max(7,amount/peak*235);
-   g.fillStyle=ink;g.beginPath();g.roundRect(78+i*width,1186-h,width*.74,h,16);g.fill()
+   const h=Math.max(7,amount/peak*H*.163);
+   g.fillStyle=ink;g.beginPath();g.roundRect(78+i*width,H*.824-h,width*.74,h,16);g.fill()
   });
  } else {
-  g.beginPath();g.moveTo(82,1150);g.bezierCurveTo(358,805,689,1397,1000,1000);g.stroke()
+  g.beginPath();g.moveTo(82,H*.79);g.bezierCurveTo(358,H*.56,689,H*.97,1000,H*.69);g.stroke()
  }
- label(card.caption,78,1320,52,fg,650);
+ label(card.caption,78,H*.917,52,fg,650);
  canvas.setAttribute('aria-label',[card.period,card.label,card.value,card.unit,change,card.caption].join(' '));
  $('position').textContent=(page+1)+' / '+cards.length+' · '+card.label;
- if(animate && !reduce.matches)canvas.animate([{transform:'translateY(12px)',opacity:.7},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'});
+ if(animate && !reduce.matches && $('motion').value!=='none')canvas.animate([{transform:$('motion').value==='zoom'?'scale(.92)':$('motion').value==='slide'?'translateY(12px)':'none',opacity:$('motion').value==='fade'?0:1},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'});
  bars()
 }
 function bars(){
@@ -2501,7 +2508,9 @@ function update(focusIndex){
  });
  const pick=$('pick').value.trim();
  data.push({label:$('favlabel').textContent,value:pick||null,caption:'A favorite worth revisiting.',unit:'',history:[],previous:null});
- cards=JSON.parse(makeRecap(JSON.stringify({period:$('title').value.trim()||title,metrics:data})));
+ window.demoData={period:$('title').value.trim()||title,metrics:data};
+ cards=JSON.parse(makeRecap(JSON.stringify(window.demoData)));
+ if(window.recapCodeReady)recapSource();
  const index=focusIndex===undefined?-1:cards.findIndex(c=>c.label===data[focusIndex].label);
  page=Math.max(0,Math.min(index>=0?index:page,cards.length-1));draw()
 }
@@ -2514,6 +2523,54 @@ function reset(){
   field.append(input);$('values').append(field)
  });update()
 }
-$('pick').oninput=()=>update(3);$('title').oninput=()=>update();$('template').onchange=reset;$('reset').onclick=reset;
+$('pick').oninput=()=>update(3);$('title').oninput=()=>update();$('template').onchange=reset;$('reset').onclick=()=>{$('look').value='colorful';$('motion').value='slide';$('shape').value='1440';reset()};
 $('save').onclick=()=>{pause();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='my-recap-'+(page+1)+'.png';a.click()};reset()
-</script></body></html>
+</script><script>
+const sourceArea=document.getElementById('code'),copyStatus=document.getElementById('copyStatus');
+function showSource(text){
+ sourceArea.value=text;
+ document.getElementById('copySource').disabled=!text;
+ copyStatus.textContent='';
+}
+document.getElementById('copySource').onclick=async()=>{
+ const value=sourceArea.value;
+ try{await navigator.clipboard.writeText(value);copyStatus.textContent='Copied to clipboard.'}
+ catch{
+  document.querySelector('.dx details').open=true;sourceArea.focus();sourceArea.select();
+  copyStatus.textContent='Code selected. Press Ctrl+C or ⌘C to copy.';
+ }
+};
+function dartString(s){return JSON.stringify(s).replaceAll('$',()=>String.fromCharCode(92)+'$').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}
+function recapSource(){
+ if(!cards.length){showSource('');return}
+ const metrics=window.demoData.metrics.filter(x=>x.value!==null).map(m=>{
+  if(typeof m.value==='string')return 'RecapMetric.highlight('+dartString(m.label)+', '+dartString(m.value)+', caption: '+dartString(m.caption)+')';
+  return 'RecapMetric('+dartString(m.label)+', '+m.value+', unit: '+dartString(m.unit)+', previous: '+m.previous+',\n      history: '+JSON.stringify(m.history)+', caption: '+dartString(m.caption)+')';
+ });
+ showSource(`// Keep compatibility with Flutter 3.24.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:activity_recap_kit/activity_recap_kit.dart';
+
+void main() {
+  final slides = buildRecap(period: ${dartString(window.demoData.period)}, metrics: const [
+    ${metrics.join(',\n    ')},
+  ]);
+  runApp(MaterialApp(home: Builder(builder: (context) => Scaffold(
+    body: SafeArea(child: RecapStories(
+      slides: slides,
+      autoplay: false,
+      template: RecapTemplate.${$('look').value},
+      transition: RecapTransition.${$('motion').value},
+      exportSize: const Size(1080, ${$('shape').value}),
+      onExport: (slide, png) async {
+        await showDialog<void>(context: context,
+          builder: (_) => Dialog(child: Image.memory(png)));
+      },
+    )),
+  ))));
+}`);
+}
+for(const id of ['look','motion','shape'])$(id).onchange=()=>{pause();draw(true);recapSource()};
+recapSource();
+window.recapCodeReady=true;</script></body></html>
