@@ -33,18 +33,30 @@ async function main() {
     const backgrounds = new Set();
     for (const [i, style] of styles.entries()) {
       const height = [1440, 1920, 1080][i % 3];
-      await page.selectOption('#look', style);
-      await page.selectOption('#shape', String(height));
-      const source = await page.locator('#code').inputValue();
-      assert.ok(source.includes('template: RecapTemplate.' + style + ','));
-      assert.ok(source.includes('exportSize: const Size(1080, ' + height + ')'));
-      assert.ok(await page.locator('#lookHelp').textContent());
-      const download = page.waitForEvent('download');
-      await page.getByRole('button', {name:/Save PNG/}).click();
-      const png = await fs.readFile(await (await download).path());
-      assert.equal(png.readUInt32BE(20), height);
-      backgrounds.add(await page.locator('#art').evaluate(canvas =>
-        canvas.getContext('2d').getImageData(10, 300, 1, 1).data.join(',')));
+      // Chromium may block repeated downloads from a single page. Each preset
+      // has its own context so the test still exercises the real Save PNG button.
+      const preset = await browser.newPage({ viewport: {width: 375, height: 812} });
+      try {
+        preset.on('pageerror', error => errors.push(error.message));
+        await preset.goto(pathToFileURL(resolve('docs/index.html')).href + '?lang=en');
+        await preset.getByText(/1 \/ 4 · Books finished/).waitFor();
+        await preset.selectOption('#look', style);
+        await preset.selectOption('#shape', String(height));
+        const source = await preset.locator('#code').inputValue();
+        assert.ok(source.includes('template: RecapTemplate.' + style + ','));
+        assert.ok(source.includes('exportSize: const Size(1080, ' + height + ')'));
+        assert.ok(await preset.locator('#lookHelp').textContent());
+        const download = preset.waitForEvent('download');
+        await preset.getByRole('button', {name:/Save PNG/}).click();
+        const png = await fs.readFile(await (await download).path());
+        assert.equal(png.subarray(1,4).toString(), 'PNG');
+        assert.equal(png.readUInt32BE(16), 1080);
+        assert.equal(png.readUInt32BE(20), height);
+        backgrounds.add(await preset.locator('#art').evaluate(canvas =>
+          canvas.getContext('2d').getImageData(10, 300, 1, 1).data.join(',')));
+      } finally {
+        await preset.close();
+      }
     }
     assert.equal(backgrounds.size, styles.length);
     // タイトル中の記号をDartの式にせず、配色・グラフと一緒に出力する。
