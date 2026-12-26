@@ -27,6 +27,36 @@ enum RecapTemplate {
 
   /// Red sun on washi-inspired cream.
   japanese,
+
+  /// Striped sun over layers of warm hills.
+  sunset,
+
+  /// Flowing waves and a line chart.
+  ocean,
+
+  /// Perforated stub and decorative barcode.
+  ticket,
+
+  /// Centered type and a constellation-like line chart.
+  midnight,
+
+  /// Green foliage on pale sage.
+  botanical,
+
+  /// Checkerboard trim and centered type.
+  retro,
+}
+
+/// How to display history independently of the card artwork.
+enum RecapChart {
+  /// A bar for each value.
+  bars,
+
+  /// Connect the values in input order.
+  line,
+
+  /// Hide the chart without discarding the slide's history.
+  none,
 }
 
 /// How the next slide enters, unless the system requests reduced motion.
@@ -56,6 +86,7 @@ class RecapCard extends StatelessWidget {
       required this.slide,
       this.index = 0,
       this.template = RecapTemplate.colorful,
+      this.chart,
       this.fontFamily,
       this.colorScheme,
       this.formatValue});
@@ -71,6 +102,9 @@ class RecapCard extends StatelessWidget {
 
   /// Preset decoration and palette.
   final RecapTemplate template;
+
+  /// Override the template's chart. An empty history always hides the chart.
+  final RecapChart? chart;
 
   /// Optional font family declared by the host app.
   final String? fontFamily;
@@ -113,8 +147,43 @@ class RecapCard extends StatelessWidget {
                 Color(0xffae332c),
                 Color(0xff292423)
               ],
+            RecapTemplate.sunset => const [
+                Color(0xffffdfb5),
+                Color(0xffae391d),
+                Color(0xff4b1934)
+              ],
+            RecapTemplate.ocean => const [
+                Color(0xff003d55),
+                Color(0xff73f4d5),
+                Color(0xffedffff)
+              ],
+            RecapTemplate.ticket => const [
+                Color(0xffffcf4e),
+                Color(0xff6b370b),
+                Color(0xff251e17)
+              ],
+            RecapTemplate.midnight => const [
+                Color(0xff161535),
+                Color(0xffc4afff),
+                Color(0xfffffaff)
+              ],
+            RecapTemplate.botanical => const [
+                Color(0xffe2efd1),
+                Color(0xff337254),
+                Color(0xff143b31)
+              ],
+            RecapTemplate.retro => const [
+                Color(0xffffc9dc),
+                Color(0xff9e174a),
+                Color(0xff530d36)
+              ],
           }
         : [scheme.primary, scheme.secondaryContainer, scheme.onPrimary];
+    final centered =
+        template == RecapTemplate.midnight || template == RecapTemplate.retro;
+    final alignment = centered
+        ? AlignmentDirectional.center
+        : AlignmentDirectional.centerStart;
     final growth = slide.growthPercent;
     final value =
         slide.text ?? formatValue?.call(slide.value!) ?? slide.value.toString();
@@ -124,10 +193,10 @@ class RecapCard extends StatelessWidget {
         text.trim().isEmpty
             ? const SizedBox.shrink()
             : Align(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: alignment,
                 child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
+                    alignment: alignment,
                     child: Text(text,
                         maxLines: 1,
                         style: TextStyle(
@@ -145,11 +214,13 @@ class RecapCard extends StatelessWidget {
                 child: LayoutBuilder(builder: (context, box) {
                   final w = math.min(box.maxWidth, box.maxHeight * .75);
                   return CustomPaint(
-                      painter: _Art(slide.history, colors[1], template),
+                      painter: _Art(slide.history, colors[1], template, chart),
                       child: Padding(
                           padding: EdgeInsets.all(w * .073),
                           child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: centered
+                                  ? CrossAxisAlignment.center
+                                  : CrossAxisAlignment.start,
                               children: [
                                 Expanded(
                                     flex: 4,
@@ -183,8 +254,9 @@ class RecapCard extends StatelessWidget {
 }
 
 class _Art extends CustomPainter {
-  _Art(this.buckets, this.ink, this.template);
+  _Art(this.buckets, this.ink, this.template, this.chart);
   final RecapTemplate template;
+  final RecapChart? chart;
   final List<num> buckets;
   final Color ink;
   @override
@@ -194,6 +266,7 @@ class _Art extends CustomPainter {
       ..color = ink
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * .019;
+    final fill = Paint()..color = ink;
     switch (template) {
       case RecapTemplate.minimal:
         break;
@@ -215,11 +288,166 @@ class _Art extends CustomPainter {
           canvas.drawCircle(
               Offset(w * .98, h * .02), w * (.08 + .045 * i), stroke);
         }
+      case RecapTemplate.sunset:
+        // 夕日の下半分だけを水平の帯に切り分ける。
+        final radius = math.min(w * .12, h * .095);
+        final sun = Offset(w * .84, h * .105);
+        canvas.save();
+        canvas.clipPath(
+            Path()..addOval(Rect.fromCircle(center: sun, radius: radius)));
+        for (int i = 0; i <= 5; i++) {
+          canvas.drawRect(
+              Rect.fromLTWH(
+                  sun.dx - radius,
+                  sun.dy + radius * (i == 0 ? -1 : (i - 1) * .2 + .04),
+                  radius * 2,
+                  radius * (i == 0 ? 1 : .135)),
+              fill);
+        }
+        canvas.restore();
+        for (int i = 0; i < 3; i++) {
+          final y = h * (.94 + i * .025);
+          canvas.drawPath(
+              Path()
+                ..moveTo(0, y - h * .06)
+                ..quadraticBezierTo(w * .36, y + h * .06, w * .68, y - h * .025)
+                ..lineTo(w, y - h * (.09 - i * .02))
+                ..lineTo(w, h)
+                ..lineTo(0, h)
+                ..close(),
+              Paint()..color = ink.withAlpha(32 + i * 30));
+        }
+      case RecapTemplate.ocean:
+        stroke
+          ..strokeWidth = w * .009
+          ..strokeCap = StrokeCap.round;
+        for (int i = 0; i < 4; i++) {
+          final y = h * .12 + (i - 1.5) * w * .031;
+          canvas.drawPath(
+              Path()
+                ..moveTo(w * .71, y)
+                ..relativeCubicTo(
+                    w * .105, -w * .105, w * .18, w * .105, w * .32, 0),
+              stroke);
+        }
+        for (int i = 0; i < 3; i++) {
+          final y = h * (.91 + i * .04);
+          canvas.drawPath(
+              Path()
+                ..moveTo(0, y)
+                ..cubicTo(
+                    w * .34, y - h * .19, w * .62, y + h * .15, w, y - h * .035)
+                ..lineTo(w, h)
+                ..lineTo(0, h)
+                ..close(),
+              Paint()..color = ink.withAlpha(36));
+        }
+      case RecapTemplate.ticket:
+        double x = w * .71;
+        for (final width in const [
+          3,
+          1,
+          2,
+          4,
+          1,
+          1,
+          3,
+          2,
+          1,
+          4,
+          2,
+          1,
+          3,
+          1,
+          2
+        ]) {
+          canvas.drawRect(
+              Rect.fromLTWH(x, h * .065, w * .005 * width, h * .09), fill);
+          x += w * .005 * (width + 1);
+        }
+        for (final y in [h * .205, h * .857]) {
+          for (int i = 0; i < 22; i++) {
+            canvas.drawRect(
+                Rect.fromLTWH(w * (.067 + i * .04), y, w * .024, w * .004),
+                fill);
+          }
+          for (final x in [0.0, w]) {
+            canvas.drawCircle(Offset(x, y), w * .036, fill);
+          }
+        }
+      case RecapTemplate.midnight:
+        for (final (x, y, r) in const [
+          (.09, .10, .047),
+          (.16, .16, .02),
+          (.19, .046, .014),
+          (.84, .065, .026),
+          (.91, .14, .055),
+          (.78, .17, .014)
+        ]) {
+          final radius = w * r;
+          final star = Path()..moveTo(0, -radius);
+          for (int i = 0; i < 4; i++) {
+            final angle = i * math.pi / 2;
+            star.quadraticBezierTo(
+                0, 0, radius * math.cos(angle), radius * math.sin(angle));
+          }
+          canvas.drawPath(star.shift(Offset(w * x, h * y)), fill);
+        }
+      case RecapTemplate.botanical:
+        canvas.save();
+        canvas.translate(w * .71, h * .183);
+        canvas.rotate(-.55);
+        canvas.drawLine(
+            Offset.zero, Offset(w * .36, 0), stroke..strokeWidth = w * .005);
+        for (int i = 0; i < 4; i++) {
+          for (final side in [-1, 1]) {
+            final dy = side * w * (.075 + .008 * i);
+            canvas.drawPath(
+                Path()
+                  ..moveTo(w * .065 * i, 0)
+                  ..relativeQuadraticBezierTo(0, dy * .74, w * .083, dy)
+                  ..relativeQuadraticBezierTo(0, -dy * .74, -w * .083, -dy),
+                Paint()..color = ink.withAlpha(side == 1 ? 255 : 155));
+          }
+        }
+        canvas.restore();
+      case RecapTemplate.retro:
+        final tile = math.min(w / 32, h * .026);
+        for (int i = 0; i < 32; i++) {
+          final y = i % 2 * tile;
+          for (final top in [y, h - y - tile]) {
+            canvas.drawRect(Rect.fromLTWH(i * w / 32, top, w / 32, tile), fill);
+          }
+        }
     }
-    if (buckets.isEmpty) return;
+    if (buckets.isEmpty || chart == RecapChart.none) return;
     final peak = buckets.fold<num>(0, math.max);
     final step = w * .854 / buckets.length;
-    final fill = Paint()..color = ink;
+    // 指定がない場合だけ、従来のテンプレートごとのグラフを使う。
+    final line = chart == null
+        ? template == RecapTemplate.ocean || template == RecapTemplate.midnight
+        : chart == RecapChart.line;
+    if (line) {
+      // 点は棒の中央に合わせる。履歴が1件でも中央に1点を残す。
+      final radius = math.min(w * .012, step * .25);
+      final trend = Path();
+      for (int i = 0; i < buckets.length; i++) {
+        final x = w * .073 + (i + .5) * step;
+        final y = h * (.824 - (peak == 0 ? 0 : .176 * (buckets[i] / peak)));
+        if (i == 0) {
+          trend.moveTo(x, y);
+        } else {
+          trend.lineTo(x, y);
+        }
+        canvas.drawCircle(Offset(x, y), radius, fill);
+      }
+      canvas.drawPath(
+          trend,
+          stroke
+            ..strokeWidth = radius * .6
+            ..strokeJoin = StrokeJoin.round);
+      return;
+    }
     for (int i = 0; i < buckets.length; i++) {
       final height = peak == 0 ? 0.0 : h * .176 * (buckets[i] / peak);
       final rect = Rect.fromLTWH(w * .073 + i * step, h * .824 - height,
@@ -233,6 +461,7 @@ class _Art extends CustomPainter {
   bool shouldRepaint(_Art oldDelegate) =>
       oldDelegate.buckets != buckets ||
       oldDelegate.ink != ink ||
+      oldDelegate.chart != chart ||
       oldDelegate.template != template;
 }
 
@@ -269,6 +498,7 @@ class RecapStories extends StatefulWidget {
       {super.key,
       required this.slides,
       this.template = RecapTemplate.colorful,
+      this.chart,
       this.fontFamily,
       this.cardBuilder,
       this.transition = RecapTransition.slide,
@@ -317,6 +547,9 @@ class RecapStories extends StatefulWidget {
 
   /// Preset decoration and palette.
   final RecapTemplate template;
+
+  /// Override the chart on built-in cards. Custom builders style their own cards.
+  final RecapChart? chart;
 
   /// Optional font family declared by the host app.
   final String? fontFamily;
@@ -550,6 +783,7 @@ class _RecapStoriesState extends State<RecapStories>
                                           RecapCard(
                                               slide: slide,
                                               index: _page,
+                                              chart: widget.chart,
                                               colorScheme: widget.colorScheme,
                                               fontFamily: widget.fontFamily,
                                               template: widget.template,

@@ -163,4 +163,71 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+  testWidgets('line charts keep a single zero and follow the accent color',
+      (tester) async {
+    const accent = Color(0xff009688);
+    final single = buildRecap(period: 'May', metrics: const [
+      RecapMetric('Books', 0, history: [0])
+    ]).single;
+    for (final style in [RecapTemplate.ocean, RecapTemplate.midnight]) {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Center(
+                  child: SizedBox.square(
+                      dimension: 250,
+                      child: RecapCard(
+                          slide: single,
+                          template: style,
+                          colorScheme: const ColorScheme.light(
+                              secondaryContainer: accent)))))));
+      // 履歴が1件で値が0でも、グラフの基準線上に点が残る。
+      final art = find.descendant(
+          of: find.byType(RecapCard), matching: find.byType(CustomPaint));
+      expect(art, paints..circle(x: 125, y: 206, color: accent));
+    }
+  });
+
+  testWidgets('chart overrides survive playback and preserve history',
+      (tester) async {
+    final art = find.descendant(
+        of: find.byType(RecapCard), matching: find.byType(CustomPaint));
+    for (final chart in RecapChart.values) {
+      // テンプレートの既定と逆の種類を指定し、同じデータで切り替える。
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: RecapStories(
+                  slides: slides,
+                  autoplay: false,
+                  template: chart == RecapChart.line
+                      ? RecapTemplate.minimal
+                      : RecapTemplate.ocean,
+                  chart: chart))));
+      expect(art, paintsExactlyCountTimes(#drawCircle,
+          chart == RecapChart.line ? 4 : 0));
+      expect(art, paintsExactlyCountTimes(#drawRRect,
+          chart == RecapChart.bars ? 4 : 0));
+    }
+    expect(slides.first.history, [1, 4, 2, 8]);
+  });
+
+  testWidgets('centered presets keep highlights centered in tall cards',
+      (tester) async {
+    final pick = buildRecap(period: 'May', metrics: const [
+      RecapMetric.highlight('Genre', 'SF', caption: 'Top pick')
+    ]).single;
+    for (final style in [RecapTemplate.midnight, RecapTemplate.retro]) {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: RecapStories(
+                  slides: [pick],
+                  autoplay: false,
+                  template: style,
+                  exportSize: const Size(1080, 1920),
+                  formatValue: (_) => fail('Unexpected numeric value')))));
+      final center = tester.getCenter(find.byType(RecapCard)).dx;
+      for (final text in ['May', 'Genre', 'SF', 'Top pick']) {
+        expect(tester.getCenter(find.text(text)).dx, closeTo(center, .01));
+      }
+    }
+  });
 }

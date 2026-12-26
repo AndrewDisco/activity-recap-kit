@@ -11,7 +11,7 @@ async function main() {
     const page = await browser.newPage({ viewport: {width: 375, height: 812} });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(pathToFileURL(resolve('docs/index.html')).href);
+    await page.goto(pathToFileURL(resolve('docs/index.html')).href + '?lang=en');
     await page.getByText(/1 \/ 4 · Books finished/).waitFor();
     await page.getByRole('button',{name:'Next card'}).click();
     await page.getByText(/2 \/ 4 · Time reading/).waitFor();
@@ -27,7 +27,46 @@ async function main() {
     await page.getByLabel('Favorite genre').fill('Science');
     await page.getByText(/4 \/ 4 · Favorite genre/).waitFor();
     await page.getByRole('button',{name:'Reset'}).click();
+    // 見本とコピー用コードが同じデザイン・サイズを使うことを確認する。
+    const styles = ['colorful', 'minimal', 'elegant', 'neon', 'corporate', 'japanese',
+      'sunset', 'ocean', 'ticket', 'midnight', 'botanical', 'retro'];
+    const backgrounds = new Set();
+    for (const [i, style] of styles.entries()) {
+      const height = [1440, 1920, 1080][i % 3];
+      await page.selectOption('#look', style);
+      await page.selectOption('#shape', String(height));
+      const source = await page.locator('#code').inputValue();
+      assert.ok(source.includes('template: RecapTemplate.' + style + ','));
+      assert.ok(source.includes('exportSize: const Size(1080, ' + height + ')'));
+      assert.ok(await page.locator('#lookHelp').textContent());
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', {name:/Save PNG/}).click();
+      const png = await fs.readFile(await (await download).path());
+      assert.equal(png.readUInt32BE(20), height);
+      backgrounds.add(await page.locator('#art').evaluate(canvas =>
+        canvas.getContext('2d').getImageData(10, 300, 1, 1).data.join(',')));
+    }
+    assert.equal(backgrounds.size, styles.length);
+    // タイトル中の記号をDartの式にせず、配色・グラフと一緒に出力する。
+    await page.selectOption('#look', 'custom');
+    await page.fill('#brand', 'Book $Club');
+    await page.fill('#frameColor', '#113355');
+    await page.selectOption('#chart', 'line');
+    const custom = await page.locator('#code').inputValue();
+    assert.ok(custom.includes('class ClubCard extends StatelessWidget'));
+    assert.ok(custom.includes('Book \\$Club'));
+    assert.ok(custom.includes('onPrimary: Color(0xff113355)'));
+    assert.ok(custom.includes('chart: RecapChart.line'));
+    assert.equal(await page.locator('#art').evaluate(canvas =>
+      canvas.getContext('2d').getImageData(5, 5, 1, 1).data.join(',')), '17,51,85,255');
+    await page.selectOption('#look', 'ocean');
+    await page.selectOption('#chart', 'none');
+    assert.ok((await page.locator('#code').inputValue()).includes('chart: RecapChart.none'));
+    await page.getByRole('button',{name:'Reset'}).click();
     const code = await page.locator('#code').inputValue();
+    assert.equal(await page.locator('#brand').inputValue(), 'PAGE CLUB');
+    assert.equal(await page.locator('#chart').inputValue(), '');
+    assert.ok(!code.includes('ClubCard'));
     assert.ok(code.includes('RecapStories('));
     await page.getByRole('button', {name: 'Copy code'}).click();
     await page.locator('#copyStatus').filter({hasText:/Copied|selected/}).waitFor();
@@ -38,7 +77,14 @@ async function main() {
     assert.ok(await page.evaluate(() =>
       document.documentElement.scrollWidth <= window.innerWidth));
     await page.setViewportSize({width: 1280, height: 850});
+    // 操作後のスクロール位置でプレビューが追従したまま撮影されるのを防ぐ。
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({path: 'activity-recap-kit-demo.png', fullPage:true});
+    await page.goto(pathToFileURL(resolve('docs/index.html')).href + '?lang=ja');
+    await page.getByRole('combobox', {name:'デザイン', exact:true}).selectOption({label:'星空'});
+    assert.match(await page.locator('#lookHelp').textContent(), /折れ線/);
+    assert.match(await page.locator('#code').inputValue(), /RecapTemplate\.midnight/);
+    assert.deepEqual(errors, []);
   } finally {
     await browser.close();
   }

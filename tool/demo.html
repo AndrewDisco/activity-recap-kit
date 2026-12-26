@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Activity Recap Kit · Story studio</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-ja="Activity Recap Kit · 年間の記録をカードにする">Activity Recap Kit · Story studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff9f1;color:#231b2a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:975px;margin:auto;padding:26px 32px}nav,.actions,.track,header{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -11,39 +11,99 @@ button:disabled{opacity:.45}button:hover:not(:disabled){background:#e4d9cf}#save
 #values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.help{font-size:13px;margin:0 0 20px}figure{margin:0;min-width:0;max-width:410px;width:100%;justify-self:center}canvas{border-radius:28px;display:block;width:100%;height:auto;aspect-ratio:3/4;box-shadow:0 22px 42px #4825361d;background:#402483;}
 .track{gap:6px;margin:18px 2px 10px}.bar{height:5px;flex:1;background:#e6dccf;border-radius:8px;overflow:hidden}.bar i{height:100%;display:block;width:0;background:#4a2f83}figcaption{font-size:13px;font-weight:650}.actions{gap:8px}.browse{display:flex;gap:7px}.browse button{min-width:45px;font-size:17px;padding:8px}footer{font-size:12px;color:#75636c;margin:26px 0 0;max-width:720px}:focus-visible{outline:3px solid #4732af;outline-offset:2px}
 @media(max-width:680px){main{padding:13px 18px}.grid{grid-template-columns:1fr;gap:20px;align-items:start;padding-top:16px}figure{grid-row:1;max-width:min(82vw,330px)}.track{margin-top:12px}h1{font-size:34px;letter-spacing:-1.3px;margin:8px 0}nav{font-size:18px}nav small{font-size:10px}p{font-size:15px;margin-bottom:13px}input,select{padding:10px}label{font-size:12px}}
+
+html:lang(ja) h1{line-height:1.35;letter-spacing:0;word-break:auto-phrase;text-wrap:balance;overflow-wrap:anywhere}
+#language{font:600 14px/1.6 system-ui;color:inherit;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+nav{flex-wrap:wrap;gap:10px}
+@media(max-width:520px){nav small{display:none}}
+p.purpose{max-width:48em;line-height:1.65;margin:0 0 1em}h2.use-case{font-size:1.06rem;line-height:1.5;letter-spacing:normal;text-transform:none;margin:0 0 .35em;text-wrap:pretty}h2.use-case+p{margin-top:0;line-height:1.6}
+@media(max-width:680px){.grid>figure{grid-row:auto}}
+@media(min-width:681px) and (min-height:540px){
+ .grid>figure{align-self:start;position:sticky;top:20px;max-width:min(410px,calc((100vh - 122px)*var(--ratio,.75)))}
+}
+.dx .help{margin:10px 0}
+#customDesign{padding:14px;background:#fffdfa;border:1px solid #ded4c9;border-radius:14px;margin:0 0 16px}
+#swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#swatches input{height:42px;padding:4px;cursor:pointer;margin-bottom:0}
 </style><style>.dx{border:1px solid #7774;background:#ffffffb3;border-radius:18px;padding:16px 18px;margin:22px 0;color:#28273a;font-size:14px}.dxrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dx b{margin-right:auto}.dx select{display:inline-block;width:auto;padding:7px;border:1px solid #8885;margin:0 0 0 6px;border-radius:9px;background:white;font-size:14px}.dx button{color:#fff;background:#262538;padding:10px 20px;border-radius:30px;font-size:14px}.dx button:hover{background:#433a6b}.dx details{margin-top:9px}.dx summary{cursor:pointer}.dx textarea{width:100%;border:none;background:#1b1d2a;color:#efffeb;padding:14px;border-radius:12px;display:block;margin:12px 0 0;font:12px/1.6 monospace;white-space:pre;overflow:auto}.dx span{display:block;font-size:12px}</style></head><body>
-<main><nav><div><span class="spark">✦</span> Activity Recap Kit</div><small>STORY STUDIO</small></nav>
+<main><nav><div><span class="spark">✦</span> Activity Recap Kit</div><small data-ja="振り返りカード作成">STORY STUDIO</small><a id="language" href="?lang=ja" lang="ja">日本語</a></nav>
 <div class="grid"><section>
-<h1>Your year,<br>in four cards.</h1><p>Turn a few numbers into a personal story. Pick an activity, edit the totals and keep your favorite card.</p>
-<label>Activity<select id="template"><option value="0">Reading</option><option value="1">Running</option><option value="2">Learning</option></select></label>
-<label>Story title<input type="text" id="title" maxlength="46"></label><div id="values"></div><label><span id="favlabel"></span><input id="pick" type="text" maxlength="32"></label>
-<p class="help">Clear a field to skip the card. Zero stays visible. Edited totals hide the sample chart.</p>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label>Card style<select id="look"><option value="colorful">Colorful</option><option value="minimal">Minimal</option><option value="elegant">Elegant</option><option value="neon">Neon</option><option value="corporate">Corporate</option><option value="japanese">Japanese</option></select></label><label>PNG size<select id="shape"><option value="1440">1080 × 1440</option><option value="1920">1080 × 1920</option><option value="1080">1080 × 1080</option></select></label></div><label>Transition<select id="motion"><option value="slide">Slide</option><option value="zoom">Zoom</option><option value="fade">Fade</option><option value="none">None</option></select></label><div class="actions"><button id="reset">Reset</button><button id="save">↓ Save PNG</button></div>
+<h1 data-ja="活動記録をカードにまとめる">Activity summaries in Flutter</h1>
+<p class="purpose" data-ja="読書や運動の記録をFlutterのカードにまとめます。「独自デザイン」を選ぶと、団体名と配色を変えてPNGとFlutterコードを作れます。">Turn your activity into Flutter cards. Choose Custom design to add your own name and colors, then save a PNG or copy the Flutter code.</p>
+<h2 class="use-case" data-ja="使用例　今年読んだ本の数と昨年比を表示する">Example · Compare this year’s reading with last year’s</h2>
+<p data-ja="今年の読了数を変えると、昨年の30冊と比べた増減率が変わります。「PNGを保存」で表示中のカードを保存できます。">Change this year’s total to compare it with last year’s 30 books, then save the current card as a PNG.</p>
+<label><span data-ja="テーマ">Activity</span><select id="template"><option value="0" data-ja="読書">Reading</option><option value="1" data-ja="ランニング">Running</option><option value="2" data-ja="学習">Learning</option></select></label>
+<label><span data-ja="タイトル">Story title</span><input type="text" id="title" maxlength="46"></label><div id="values"></div><label><span id="favlabel"></span><input id="pick" type="text" maxlength="32"></label>
+<p class="help" data-ja="空欄のカードは省略し、0は表示します。合計を変更すると見本のグラフは非表示になります。">Clear a field to skip the card. Zero stays visible. Edited totals hide the sample chart.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label><span data-ja="デザイン">Card style</span><select id="look" aria-describedby="lookHelp">
+<option value="colorful" data-ja="カラフル" data-hint="Rings and a different palette on each of three successive cards." data-hint-ja="同心円を添え、3色の背景をカードごとに順番に使います。">Colorful</option>
+<option value="custom" data-ja="独自デザイン" data-hint="Change the club name and colors. Keep the frame and chart legible against the paper." data-hint-ja="団体名と配色を変更できます。紙面に対して文字やグラフが見やすい色を選んでください。">Custom design</option>
+<option value="minimal" data-ja="シンプル" data-hint="Plain paper keeps the totals and bars in focus." data-hint-ja="紙のような背景に、数値と棒グラフをすっきりと配置します。">Minimal</option>
+<option value="elegant" data-ja="エレガント" data-hint="A fine gold frame for milestones and awards." data-hint-ja="細い金色の枠で、節目の記録や表彰を引き立てます。">Elegant</option>
+<option value="neon" data-ja="ネオン" data-hint="Bright slashes highlight a personal best against deep blue." data-hint-ja="濃紺に鮮やかな斜線を重ね、自己ベストを際立たせます。">Neon</option>
+<option value="corporate" data-ja="ビジネス" data-hint="A blue header rule for monthly team reports." data-hint-ja="青地に見出し線を引き、チームの月次報告に落ち着いた印象を添えます。">Corporate</option>
+<option value="japanese" data-ja="和風" data-hint="A red sun on cream for a seasonal greeting." data-hint-ja="生成りの背景に朱色の太陽を配し、季節の便りに仕立てます。">Japanese</option>
+<option value="sunset" data-ja="夕焼け" data-hint="A striped sun and layered hills frame an end-of-year reflection." data-hint-ja="縞模様の夕日と重なる丘で、1年の締めくくりを彩ります。">Sunset</option>
+<option value="ocean" data-ja="海" data-hint="Mint waves and a line chart trace changes over time." data-hint-ja="波模様とミント色の折れ線で、月ごとの推移を追えます。">Ocean</option>
+<option value="ticket" data-ja="チケット" data-hint="A decorative barcode and perforations turn a visit count into a keepsake." data-hint-ja="飾りのバーコードとミシン目で、来場回数を記念チケット風に見せます。">Ticket</option>
+<option value="midnight" data-ja="星空" data-hint="Centered totals and a line chart like a constellation." data-hint-ja="中央に合計を置き、星座のような折れ線で推移を示します。">Midnight</option>
+<option value="botanical" data-ja="ボタニカル" data-hint="A leafy sprig and soft greens for a habit tracker." data-hint-ja="若葉と淡い緑で、日々続けた習慣を振り返れます。">Botanical</option>
+<option value="retro" data-ja="レトロ" data-hint="Checkerboard edges frame a centered score." data-hint-ja="上下に市松模様を添え、スコアを中央に大きく表示します。">Retro</option>
+</select></label><label><span data-ja="PNGのサイズ">PNG size</span><select id="shape"><option value="1440">1080 × 1440</option><option value="1920">1080 × 1920</option><option value="1080">1080 × 1080</option></select></label></div>
+<p class="help" id="lookHelp" aria-live="polite"></p>
+<div id="customDesign" hidden>
+<label><span data-ja="団体名・ブランド名">Club or brand name</span><input id="brand" maxlength="40" value="PAGE CLUB"></label>
+<div id="swatches">
+<label><span data-ja="紙面">Paper</span><input type="color" id="paper" value="#fff6df"></label>
+<label><span data-ja="枠・文字">Frame &amp; text</span><input type="color" id="frameColor" value="#123951"></label>
+<label><span data-ja="差し色">Accent</span><input type="color" id="accent" value="#b34224"></label>
+</div></div>
+<label><span data-ja="履歴グラフ">History chart</span><select id="chart">
+<option value="" data-ja="デザインに合わせる">Use style default</option>
+<option value="bars" data-ja="棒グラフ">Bars</option>
+<option value="line" data-ja="折れ線">Line</option>
+<option value="none" data-ja="非表示">Hidden</option>
+</select></label>
+<label><span data-ja="切り替え効果">Transition</span><select id="motion"><option value="slide" data-ja="スライド">Slide</option><option value="zoom" data-ja="ズーム">Zoom</option><option value="fade" data-ja="フェード">Fade</option><option value="none" data-ja="なし">None</option></select></label>
+<p class="help" data-ja="矢印で前後のカードを表示し、▶で5秒ごとに送ります。切り替え効果は再生時だけに適用され、PNGには表示中の1枚を保存します。">Use the arrows to browse or press ▶ to advance every five seconds. Transitions affect playback only. Each PNG contains the current card.</p>
+<div class="actions"><button id="reset" data-ja="初期値に戻す">Reset</button><button id="save" data-ja="↓ PNGを保存">↓ Save PNG</button></div>
 </section>
 <figure><canvas id="art" width="1080" height="1440" role="img"></canvas><div class="track" id="track"></div>
-<div class="actions"><figcaption aria-live="polite" id="position"></figcaption><div class="browse"><button id="prev" aria-label="Previous card">←</button><button id="play" aria-label="Play">▶</button><button id="next" aria-label="Next card">→</button></div></div>
+<div class="actions"><figcaption aria-live="polite" id="position"></figcaption><div class="browse"><button id="prev" aria-label="Previous card" data-aria-ja="前のカード">←</button><button id="play" aria-label="Play" data-aria-ja="再生">▶</button><button id="next" aria-label="Next card" data-aria-ja="次のカード">→</button></div></div>
 </figure></div>
-<aside class="dx"><div class="dxrow"><b>Flutter · main.dart</b><button type="button" id="copySource">Copy code</button></div><details><summary>View generated code</summary><textarea rows="11" id="code" readonly spellcheck="false" aria-label="Generated Flutter code"></textarea></details><span id="copyStatus" role="status"></span></aside><footer>Local preview · The Dart library builds the story. Canvas draws each card and saves it at the selected size. The sample charts show January through December. Your inputs stay on this device.</footer></main>
+<aside class="dx"><div class="dxrow"><b>Flutter · main.dart</b><button type="button" id="copySource" data-ja="コードをコピー">Copy code</button></div><p class="help" data-ja="パッケージを追加したアプリの lib/main.dart に貼り付けてください。入力した記録もコードに含まれます。Flutterの書き出しボタンはPNGをダイアログに表示します。">Paste into lib/main.dart after adding the package. The code includes your entries. In Flutter the export button opens a PNG preview dialog.</p><details><summary data-ja="生成したコードを見る">View generated code</summary><textarea rows="11" id="code" readonly spellcheck="false" aria-label="Generated Flutter code" data-aria-ja="生成したFlutterコード"></textarea></details><span id="copyStatus" role="status"></span></aside><footer data-ja="Dartでカードを組み立て、Canvasで描画して選択したサイズで保存します。見本のグラフは1月から12月の記録です。入力内容は端末内にとどまります。">Local preview · The Dart library builds the story. Canvas draws each card and saves it at the selected size. The sample charts show January through December. Your inputs stay on this device.</footer></main>
+<script>
+// URLで指定した言語を優先し、指定がなければブラウザの言語に合わせます。
+const japanese=(new URLSearchParams(location.search).get('lang')||navigator.language||'en').startsWith('ja');
+const localize=(en,ja)=>japanese?ja:en;
+if(japanese){
+ document.documentElement.lang='ja';
+ for(const node of document.querySelectorAll('[data-ja]'))node.textContent=node.dataset.ja;
+ for(const node of document.querySelectorAll('[data-aria-ja]'))node.setAttribute('aria-label',node.dataset.ariaJa);
+ const link=document.getElementById('language');
+ link.href='?lang=en';link.lang='en';link.textContent='English';
+}
+</script>
 <!-- SDK-LICENSE -->
 <script>function registerDemo(callback){window.makeRecap=callback}</script>
 <script>/* DART-SOLVER */</script>
 <script>
 const $=id=>document.getElementById(id),canvas=$('art'),g=canvas.getContext('2d');
 const templates=[
- ['My reading year   /   2026',[
- ['Books finished',42,'books',30,[2,1,4,3,5,3,2,1,4,5,6,6],'A new world every nine days.'],
- ['Time reading',126,'hours',105,[6,4,10,8,15,9,8,4,11,14,16,21],'Little moments add up.'],
- ['Longest streak',18,'days',null,[3,5,7,8,5,12,6,8,7,13,14,18],'One page at a time.']]],
- ['On the move   /   2026',[
- ['Distance',840,'km',700,[40,45,60,80,90,85,60,65,80,85,80,70],'Every kilometer counts.'],
- ['Runs logged',112,'runs',100,[6,8,9,10,12,11,7,9,11,10,10,9],'One more lap.'],
- ['Longest run',24,'km',20,[8,6,10,12,15,18,11,14,17,24,12,8],'Beyond the usual route.']]],
- ['Always learning   /   2026',[
- ['Lessons',180,'lessons',120,[10,14,15,18,17,12,15,15,18,16,14,16],'Small steps, every week.'],
- ['Practice time',96,'hours',80,[5,8,6,9,8,7,9,8,11,8,9,8],'Curiosity made a habit.'],
- ['Projects',8,'projects',4,[0,0,1,1,0,1,1,0,1,1,1,1],'Ideas turned into experiments.']]]
+ [localize('My reading year   /   2026','読書の記録   /   2026'),[
+ [localize('Books finished','読み終えた本'),42,localize('books','冊'),30,[2,1,4,3,5,3,2,1,4,5,6,6],localize('A new world every nine days.','約9日に1冊のペースです。')],
+ [localize('Time reading','読書時間'),126,localize('hours','時間'),105,[6,4,10,8,15,9,8,4,11,14,16,21],localize('Little moments add up.','1年間の合計読書時間')],
+ [localize('Longest streak','最長連続読書日数'),18,localize('days','日'),null,[3,5,7,8,5,12,6,8,7,13,14,18],localize('One page at a time.','毎日続けて読んだ日数')]]],
+ [localize('On the move   /   2026','ランニングの記録   /   2026'),[
+ [localize('Distance','走行距離'),840,'km',700,[40,45,60,80,90,85,60,65,80,85,80,70],localize('Every kilometer counts.','1年間に走った距離')],
+ [localize('Runs logged','走った回数'),112,localize('runs','回'),100,[6,8,9,10,12,11,7,9,11,10,10,9],localize('One more lap.','1年間のランニング回数')],
+ [localize('Longest run','最長走行距離'),24,'km',20,[8,6,10,12,15,18,11,14,17,24,12,8],localize('Beyond the usual route.','1回で走った最長距離')]]],
+ [localize('Always learning   /   2026','学習の記録   /   2026'),[
+ [localize('Lessons','受講数'),180,localize('lessons','講座'),120,[10,14,15,18,17,12,15,15,18,16,14,16],localize('Small steps, every week.','1年間に受けた講座')],
+ [localize('Practice time','練習時間'),96,localize('hours','時間'),80,[5,8,6,9,8,7,9,8,11,8,9,8],localize('Curiosity made a habit.','1年間の合計練習時間')],
+ [localize('Projects','制作した作品'),8,localize('projects','点'),4,[0,0,1,1,0,1,1,0,1,1,1,1],localize('Ideas turned into experiments.','1年間の制作数')]]]
 ];
-const highlights=[['Favorite genre','Mystery'],['Favorite route','Riverside'],['Top subject','Design']];
+const highlights=[[localize('Favorite genre','好きなジャンル'),localize('Mystery','ミステリー')],[localize('Favorite route','お気に入りのコース'),localize('Riverside','川沿い')],[localize('Top subject','得意な分野'),localize('Design','デザイン')]];
 const palettes=[['#402483','#ffdc90','#f7edff'],['#b6f3d3','#006552','#052e32'],['#ff784c','#712440','#2d1228']];
 let cards=[],page=0,auto=false,elapsed=0,last=0,frame=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,35 +114,131 @@ function label(text,x,y,size,color,weight=750,max=922){
  g.fillText(text,x,y,max);
 }
 function draw(animate=false){
- const look=$('look').value,themeColors={"colorful":["#402483","#ffdc90","#f7edff"],"minimal":["#f6f5ef","#365746","#182824"],"elegant":["#292031","#efcf95","#fff4da"],"neon":["#10112a","#abff45","#f7f5ff"],"corporate":["#112e59","#89d4ff","#f2f7ff"],"japanese":["#fff7e6","#ae332c","#292423"]};
- const card=cards[page],[bg,ink,fg]=look==='colorful'?palettes[page%3]:themeColors[look];
- const H=+$('shape').value;
+ const look=$('look').value,themeColors={"colorful":["#402483","#ffdc90","#f7edff"],"minimal":["#f6f5ef","#365746","#182824"],"elegant":["#292031","#efcf95","#fff4da"],"neon":["#10112a","#abff45","#f7f5ff"],"corporate":["#112e59","#89d4ff","#f2f7ff"],"japanese":["#fff7e6","#ae332c","#292423"],
+  sunset:['#ffdfb5','#ae391d','#4b1934'],ocean:['#003d55','#73f4d5','#edffff'],ticket:['#ffcf4e','#6b370b','#251e17'],
+  midnight:['#161535','#c4afff','#fffaff'],botanical:['#e2efd1','#337254','#143b31'],retro:['#ffc9dc','#9e174a','#530d36']};
+ const style=$('look').selectedOptions[0].dataset;
+ $('lookHelp').textContent=localize(style.hint,style.hintJa);
+ const card=cards[page],custom=look==='custom';
+ $('customDesign').hidden=!custom;
+ const [bg,ink,fg]=custom?[$('paper').value,$('accent').value,$('frameColor').value]:look==='colorful'?palettes[page%3]:themeColors[look];
+ let H=+$('shape').value;
  canvas.height=H;canvas.style.aspectRatio='1080/'+H;
+ canvas.parentElement.style.setProperty('--ratio',1080/H);
  g.fillStyle=bg;g.fillRect(0,0,1080,H);g.lineWidth=20;g.strokeStyle=ink;
  if(look==='japanese'){g.fillStyle=ink;g.beginPath();g.arc(910,H*.105,88,0,2*Math.PI);g.fill()}
  if(look==='neon')for(let i=0;i<4;i++){g.beginPath();g.moveTo(734+i*82,H*.18);g.lineTo(896+i*82,0);g.stroke()}
  if(look==='corporate'){g.fillStyle=ink;g.fillRect(0,0,1080,H*.025)}
  if(look==='elegant'){g.lineWidth=3;g.strokeRect(38,38,1004,H-76)}
  if(look==='colorful')for(let i=0;i<6;i++){g.beginPath();g.arc(1058,30,86+i*49,0,2*Math.PI);g.stroke()}
+ // Flutterの装飾と同じ比率で、縦横比に応じて描画する。
+ const W=canvas.width;
+ // 見出しと枠を含めて保存し、内側には通常のカードを描く。
+ if(custom&&card){
+  g.fillStyle=fg;g.fillRect(0,0,W,H);
+  g.fillStyle=bg;
+  [.055,.075,.045].forEach((h,i)=>g.fillRect(W*(.04+.027*i),W*(.08-h/2),W*.018,W*h));
+  g.textBaseline='middle';
+  label($('brand').value,W*.143,W*.08,W*.052,bg,800,W*.63);
+  g.textAlign='right';label('#'+String(page+1).padStart(2,'0'),W*.96,W*.08,W*.052,bg,800);
+  g.textBaseline='alphabetic';g.textAlign='left';
+  g.translate(W*.04,W*.16);g.scale(.92,.92);
+  H=(H-W*.2)/.92;
+  g.beginPath();g.roundRect(0,0,W,H,W*.075);g.fill();
+ }
+ g.save();g.fillStyle=ink;
+ if(look==='sunset'){
+  const r=Math.min(W*.12,H*.095),x=W*.84,y=H*.105;
+  g.save();g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.clip();
+  g.fillRect(x-r,y-r,2*r,r);
+  for(let i=0;i<5;i++)g.fillRect(x-r,y+r*(i*.2+.04),2*r,r*.135);
+  g.restore();
+  for(let i=0;i<3;i++){
+   const base=H*(.94+i*.025);
+   g.globalAlpha=(32+i*30)/255;g.beginPath();g.moveTo(0,base-H*.06);
+   g.quadraticCurveTo(W*.36,base+H*.06,W*.68,base-H*.025);
+   g.lineTo(W,base-H*(.09-i*.02));g.lineTo(W,H);g.lineTo(0,H);g.fill()
+  }
+ }
+ if(look==='ocean'){
+  g.lineWidth=W*.009;g.lineCap='round';
+  for(let i=0;i<4;i++){
+   const y=H*.12+(i-1.5)*W*.031;
+   g.beginPath();g.moveTo(W*.71,y);g.bezierCurveTo(W*.815,y-W*.105,W*.89,y+W*.105,W*1.03,y);g.stroke()
+  }
+  g.globalAlpha=36/255;
+  for(let i=0;i<3;i++){
+   const y=H*(.91+i*.04);
+   g.beginPath();g.moveTo(0,y);g.bezierCurveTo(W*.34,y-H*.19,W*.62,y+H*.15,W,y-H*.035);
+   g.lineTo(W,H);g.lineTo(0,H);g.fill()
+  }
+ }
+ if(look==='ticket'){
+  let x=W*.71;
+  for(const width of [3,1,2,4,1,1,3,2,1,4,2,1,3,1,2]){
+   g.fillRect(x,H*.065,W*.005*width,H*.09);x+=W*.005*(width+1)
+  }
+  for(const y of [H*.205,H*.857]){
+   for(let i=0;i<22;i++)g.fillRect(W*(.067+i*.04),y,W*.024,W*.004);
+   for(const edge of [0,W]){g.beginPath();g.arc(edge,y,W*.036,0,2*Math.PI);g.fill()}
+  }
+ }
+ if(look==='midnight'){
+  for(const [x,y,r] of [[.09,.10,.047],[.16,.16,.02],[.19,.046,.014],[.84,.065,.026],[.91,.14,.055],[.78,.17,.014]]){
+   g.save();g.translate(W*x,H*y);g.beginPath();g.moveTo(0,-W*r);
+   for(let i=0;i<4;i++)g.quadraticCurveTo(0,0,W*r*Math.cos(i*Math.PI/2),W*r*Math.sin(i*Math.PI/2));
+   g.fill();g.restore()
+  }
+ }
+ if(look==='botanical'){
+  g.translate(W*.71,H*.183);g.rotate(-.55);g.lineWidth=W*.005;
+  g.beginPath();g.moveTo(0,0);g.lineTo(W*.36,0);g.stroke();
+  for(let i=0;i<4;i++)for(const side of [-1,1]){
+   const x=W*.065*i,dy=side*W*(.075+.008*i);
+   g.globalAlpha=side===1?1:155/255;g.beginPath();g.moveTo(x,0);
+   g.quadraticCurveTo(x,dy*.74,x+W*.083,dy);g.quadraticCurveTo(x+W*.083,dy*.26,x,0);g.fill()
+  }
+ }
+ if(look==='retro'){
+  const tile=Math.min(W/32,H*.026);
+  for(let i=0;i<32;i++){
+   const y=i%2*tile;
+   for(const top of [y,H-y-tile])g.fillRect(i*W/32,top,W/32,tile)
+  }
+ }
+ g.restore();
  $('save').disabled=$('play').disabled=!card;$('prev').disabled=page===0;$('next').disabled=page>=cards.length-1;
  $('track').replaceChildren(...cards.map(()=>{const s=document.createElement('div');s.className='bar';s.append(document.createElement('i'));return s}));
- if(!card){label('Add a number',78,720,124,fg);canvas.setAttribute('aria-label','No cards');$('position').textContent='0 cards';return}
- label(card.period.toUpperCase(),78,H*.108,50,fg,700,600);
- label(card.label,78,H*.294,94,fg);
- label(card.value.toLocaleString('en-US'),65,H*.53,350,fg,900);
+ if(!card){label(localize('Add a number','数値を入力してください'),78,720,124,fg);canvas.setAttribute('aria-label',localize('No cards','カードなし'));$('position').textContent=localize('0 cards','0枚');return}
+ const centered=look==='midnight'||look==='retro',left=centered?W/2:78;
+ g.textAlign=centered?'center':'left';
+ const scale=Math.min(1,H/1440);
+ label(card.period.toUpperCase(),left,H*.12,50*scale,fg,700,600);
+ label(card.label,left,H*.294,94*scale,fg);
+ label(card.value.toLocaleString('en-US'),centered?left:65,H*.53,350*scale,fg,900);
  const change=card.change===null?'':'   ·   '+(card.change>0?'+':'')+card.change+'%';
- label(card.unit+change,78,H*.605,78,ink);
- if(card.history.length){
-  const peak=Math.max(1,...card.history),width=924/card.history.length;
-  card.history.forEach((amount,i)=>{
-   const h=Math.max(7,amount/peak*H*.163);
-   g.fillStyle=ink;g.beginPath();g.roundRect(78+i*width,H*.824-h,width*.74,h,16);g.fill()
-  });
- } else {
-  g.beginPath();g.moveTo(82,H*.79);g.bezierCurveTo(358,H*.56,689,H*.97,1000,H*.69);g.stroke()
+ label(card.unit+change,left,H*.605,78*scale,ink);
+ const chart=$('chart').value||((look==='ocean'||look==='midnight')?'line':'bars');
+ if(card.history.length&&chart!=='none'){
+  const peak=Math.max(...card.history)||1,width=924/card.history.length;
+  g.fillStyle=ink;
+  if(chart==='line'){
+   const trend=new Path2D(),radius=Math.min(W*.012,width*.25);
+   card.history.forEach((amount,i)=>{
+    const x=78+(i+.5)*width,y=H*(.824-.176*amount/peak);
+    if(i===0)trend.moveTo(x,y);else trend.lineTo(x,y);
+    g.beginPath();g.arc(x,y,radius,0,2*Math.PI);g.fill()
+   });
+   g.lineJoin='round';g.lineWidth=radius*.6;g.stroke(trend)
+  }else{
+   card.history.forEach((amount,i)=>{
+    const h=Math.max(7,amount/peak*H*.176);
+    g.beginPath();g.roundRect(78+i*width,H*.824-h,width*.74,h,16);g.fill()
+   })
+  }
  }
- label(card.caption,78,H*.917,52,fg,650);
- canvas.setAttribute('aria-label',[card.period,card.label,card.value,card.unit,change,card.caption].join(' '));
+ label(card.caption,left,H*.917,52*scale,fg,650);
+ canvas.setAttribute('aria-label',[custom?$('brand').value:'',card.period,card.label,card.value,card.unit,change,card.caption].join(' ').trim());
  $('position').textContent=(page+1)+' / '+cards.length+' · '+card.label;
  if(animate && !reduce.matches && $('motion').value!=='none')canvas.animate([{transform:$('motion').value==='zoom'?'scale(.92)':$('motion').value==='slide'?'translateY(12px)':'none',opacity:$('motion').value==='fade'?0:1},{transform:'none',opacity:1}],{duration:260,easing:'ease-out'});
  bars()
@@ -96,10 +252,10 @@ function tick(now){
  if(elapsed>=5000){if(page+1<cards.length){page++;elapsed=0;draw(true)}else{pause();elapsed=5000;bars();return}}
  bars();frame=requestAnimationFrame(tick)
 }
-function pause(){auto=false;cancelAnimationFrame(frame);$('play').textContent='▶';$('play').setAttribute('aria-label','Play')}
+function pause(){auto=false;cancelAnimationFrame(frame);$('play').textContent='▶';$('play').setAttribute('aria-label',localize('Play','再生'))}
 function change(d){if(page+d<0||page+d>=cards.length)return;pause();page+=d;elapsed=0;draw(true)}
 $('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1);
-$('play').onclick=()=>{if(auto)return pause();if(elapsed>=5000){page=0;elapsed=0;draw()}auto=true;last=performance.now();$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause');frame=requestAnimationFrame(tick)};
+$('play').onclick=()=>{if(auto)return pause();if(elapsed>=5000){page=0;elapsed=0;draw()}auto=true;last=performance.now();$('play').textContent='Ⅱ';$('play').setAttribute('aria-label',localize('Pause','一時停止'));frame=requestAnimationFrame(tick)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')change(-1);if(e.key==='ArrowRight')change(1)});
 function update(focusIndex){
@@ -107,11 +263,11 @@ function update(focusIndex){
  const [title,metrics]=templates[+$('template').value];
  const data=metrics.map(([label,n,unit,previous,history,caption],i)=>{
   const input=$('v'+i),value=input.value===''||!input.validity.valid?null:input.valueAsNumber;
-  if(value!==n){history=[];caption='A year to remember.'}
+  if(value!==n){history=[];caption=localize('A year to remember.','年間の記録')}
   return {label,value,unit,previous,history,caption}
  });
  const pick=$('pick').value.trim();
- data.push({label:$('favlabel').textContent,value:pick||null,caption:'A favorite worth revisiting.',unit:'',history:[],previous:null});
+ data.push({label:$('favlabel').textContent,value:pick||null,caption:localize('A favorite worth revisiting.','今年のお気に入り'),unit:'',history:[],previous:null});
  window.demoData={period:$('title').value.trim()||title,metrics:data};
  cards=JSON.parse(makeRecap(JSON.stringify(window.demoData)));
  if(window.recapCodeReady)recapSource();
@@ -127,7 +283,12 @@ function reset(){
   field.append(input);$('values').append(field)
  });update()
 }
-$('pick').oninput=()=>update(3);$('title').oninput=()=>update();$('template').onchange=reset;$('reset').onclick=()=>{$('look').value='colorful';$('motion').value='slide';$('shape').value='1440';reset()};
+$('pick').oninput=()=>update(3);$('title').oninput=()=>update();$('template').onchange=reset;
+$('reset').onclick=()=>{
+ $('look').value='colorful';$('motion').value='slide';$('shape').value='1440';$('chart').value='';
+ for(const field of $('customDesign').querySelectorAll('input'))field.value=field.defaultValue;
+ reset()
+};
 $('save').onclick=()=>{pause();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='my-recap-'+(page+1)+'.png';a.click()};reset()
 </script><script>
 const sourceArea=document.getElementById('code'),copyStatus=document.getElementById('copyStatus');
@@ -138,20 +299,32 @@ function showSource(text){
 }
 document.getElementById('copySource').onclick=async()=>{
  const value=sourceArea.value;
- try{await navigator.clipboard.writeText(value);copyStatus.textContent='Copied to clipboard.'}
+ try{await navigator.clipboard.writeText(value);copyStatus.textContent=localize('Copied to clipboard.','コピーしました')}
  catch{
   document.querySelector('.dx details').open=true;sourceArea.focus();sourceArea.select();
-  copyStatus.textContent='Code selected. Press Ctrl+C or ⌘C to copy.';
+  copyStatus.textContent=localize('Code selected. Press Ctrl+C or ⌘C to copy.','選択しました。Ctrl / ⌘ + C でコピー');
  }
 };
 function dartString(s){return JSON.stringify(s).replaceAll('$',()=>String.fromCharCode(92)+'$').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')}
+const clubCardSource=/* CLUB_CARD */;
 function recapSource(){
  if(!cards.length){showSource('');return}
+ const custom=$('look').value==='custom';
+ const color=id=>'Color(0xff'+$(id).value.slice(1)+')';
+ const chart=$('chart').value?'chart: RecapChart.'+$('chart').value+',':'';
+ const design=custom?`cardBuilder: (_, slide, index) => ClubCard(
+        slide: slide, index: index, brand: ${dartString($('brand').value)},${chart?'\n        '+chart:''}
+        colors: const ColorScheme.light(
+          primary: ${color('paper')},
+          onPrimary: ${color('frameColor')},
+          secondaryContainer: ${color('accent')},
+        ),
+      ),`:`template: RecapTemplate.${$('look').value},${chart?'\n      '+chart:''}`;
  const metrics=window.demoData.metrics.filter(x=>x.value!==null).map(m=>{
   if(typeof m.value==='string')return 'RecapMetric.highlight('+dartString(m.label)+', '+dartString(m.value)+', caption: '+dartString(m.caption)+')';
   return 'RecapMetric('+dartString(m.label)+', '+m.value+', unit: '+dartString(m.unit)+', previous: '+m.previous+',\n      history: '+JSON.stringify(m.history)+', caption: '+dartString(m.caption)+')';
  });
- showSource(`// Keep compatibility with Flutter 3.24.
+ showSource(`// ${localize('Keep compatibility with Flutter 3.24.','Flutter 3.24でも使えるようにしています。')}
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:activity_recap_kit/activity_recap_kit.dart';
@@ -162,9 +335,9 @@ void main() {
   ]);
   runApp(MaterialApp(home: Builder(builder: (context) => Scaffold(
     body: SafeArea(child: RecapStories(
-      slides: slides,
+      slides: slides,${japanese?"\n      labels: const RecapLabels(previous: '前へ', next: '次へ', pause: '一時停止', play: '再生', export: 'PNGを保存'),":''}
       autoplay: false,
-      template: RecapTemplate.${$('look').value},
+      ${design}
       transition: RecapTransition.${$('motion').value},
       exportSize: const Size(1080, ${$('shape').value}),
       onExport: (slide, png) async {
@@ -173,8 +346,9 @@ void main() {
       },
     )),
   ))));
-}`);
+}${custom?'\n\n'+clubCardSource:''}`);
 }
-for(const id of ['look','motion','shape'])$(id).onchange=()=>{pause();draw(true);recapSource()};
+for(const id of ['look','motion','shape','chart'])$(id).onchange=()=>{pause();draw(true);recapSource()};
+$('customDesign').oninput=()=>{pause();draw();recapSource()};
 recapSource();
 window.recapCodeReady=true;</script></body></html>

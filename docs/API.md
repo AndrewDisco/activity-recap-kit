@@ -7,8 +7,18 @@
 | ![Rings](style-colorful.png) | ![Plain paper](style-minimal.png) | ![Gold frame](style-elegant.png) |
 | Neon | Corporate | Japanese |
 | ![Bright slashes](style-neon.png) | ![Blue header](style-corporate.png) | ![Red sun](style-japanese.png) |
+| Sunset | Ocean | Ticket |
+| ![Sun and hills](style-sunset.png) | ![Waves and line chart](style-ocean.png) | ![Ticket stub](style-ticket.png) |
+| Midnight | Botanical | Retro |
+| ![Stars and line chart](style-midnight.png) | ![Leafy sprig](style-botanical.png) | ![Checkerboard trim](style-retro.png) |
 
-These are actual Flutter exports. The browser uses Canvas and previews the same content and style choices. Typography and spacing can differ.
+These are actual Flutter exports. The browser uses Canvas and previews the same content and style choices. Typography and spacing can differ. See the [gallery and customization examples](../README.md#12-card-designs) for the Dart value of each template.
+
+By default, Ocean and Midnight draw a line through the centers of the history buckets. A single bucket gives a dot and an all-zero series stays at the baseline. Other templates draw bars. Empty histories omit the chart. Midnight and Retro center the text. Only Colorful cycles palettes by index.
+
+Set `chart` on `RecapStories` or `RecapCard` to override the template with `RecapChart.bars`, `RecapChart.line` or `RecapChart.none`. Hiding the chart preserves the history. When using `cardBuilder`, pass the chart to the card you return. The [club example](../example/lib/custom.dart) adds a logo, a brand name and page numbers around a standard card.
+
+To change colors without changing the design, use `ColorScheme.primary` for the background, `onPrimary` for the main text and `secondaryContainer` for the chart, secondary text and decoration.
 
 ```dart
 RecapStories(
